@@ -1,0 +1,58 @@
+{{- /* The HPA owns the replica count of a running Deployment, so an upgrade keeps it. */ -}}
+{{- $replicas := .Values.python.replicas -}}
+{{- $live := lookup "apps/v1" "Deployment" .Release.Namespace "python-backend" -}}
+{{- if $live }}{{- $replicas = $live.spec.replicas }}{{- end -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: python-backend
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: python-backend
+spec:
+  replicas: {{ $replicas }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: python-backend
+  template:
+    metadata:
+      labels:
+        app: python-backend
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: python-backend
+          image: "{{ .Values.python.image.repository }}:{{ .Values.python.image.tag }}"
+          imagePullPolicy: {{ .Values.python.image.pullPolicy }}
+          ports:
+            - containerPort: 5000
+          env:
+            - name: APP_MODE
+              value: "server"
+          resources:
+            {{- toYaml .Values.python.resources | nindent 12 }}
+          # Generous timeouts: a Pod throttled at its CPU limit answers slowly but is healthy.
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 10
+            failureThreshold: 6
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "15"]  # let running calculations finish

@@ -1,0 +1,12 @@
+== /api/message
+{"application":"Kubernetes homework","message":"Hello from Python!"}
+
+== /api/info
+{"hostname":"python-backend-78b876b685-rgq4k","version":"1.0"}
+
+== /api/compute?seconds=5
+{"calculation":"prime numbers","execution_time":5.02,"hostname":"python-backend-78b876b685-rgq4k","result":24034}
+
+== /health
+{"status":"ok"}
+

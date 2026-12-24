@@ -1,0 +1,6 @@
+apiVersion: v2
+name: AQVI9SHW
+description: Nginx frontend, Python backend with HPA, and load generator
+type: application
+version: 0.1.0
+appVersion: "1.0"

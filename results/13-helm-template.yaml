@@ -1,0 +1,305 @@
+---
+# Source: AQVI9SHW/templates/load-generator-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: load-generator-config
+  namespace: aqvi9s
+  labels:
+    app: load-generator-config
+data:
+  BACKEND_URL: "http://python-backend:23867"
+  REQUEST_INTERVAL: "1"
+  COMPUTE_DURATION: "5"
+  CONCURRENT_REQUESTS: "3"
+---
+# Source: AQVI9SHW/templates/nginx-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: aqvi9s
+  labels:
+    app: nginx-config
+data:
+  nginx.conf: |
+    # Fixed worker count: "auto" would start one worker per node core and
+    # could exceed the 128Mi memory limit on a large node.
+    worker_processes 1;
+    
+    events {
+        worker_connections 1024;
+    }
+    
+    http {
+        include      /etc/nginx/mime.types;
+        default_type application/octet-stream;
+        access_log   /dev/stdout;
+    
+        server {
+            listen 80;
+            root   /usr/share/nginx/html;
+            index  index.html;
+    
+            location /api/ {
+                proxy_pass http://python-backend:23867;
+                proxy_set_header Host $host;
+                proxy_set_header X-Real-IP $remote_addr;
+                proxy_read_timeout 60s;
+            }
+    
+            location = /health {
+                proxy_pass http://python-backend:23867;
+            }
+    
+            location / {
+                try_files $uri $uri/ =404;
+            }
+        }
+    }
+    
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>Kubernetes homework</title>
+      <style>
+        body { font-family: sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem; }
+        button { padding: .6rem 1rem; margin: 0 .4rem .4rem 0; }
+        pre { background: #eee; padding: 1rem; min-height: 6rem; white-space: pre-wrap; }
+      </style>
+    </head>
+    <body>
+      <h1>Kubernetes homework</h1>
+      <p>Page version: 1</p>
+      <button onclick="call('/api/message')">Backend message</button>
+      <button onclick="call('/api/info')">Backend information</button>
+      <button onclick="call('/api/compute?seconds=5')">CPU-intensive calculation (5 s)</button>
+      <pre id="out">Press a button.</pre>
+      <script>
+        async function call(url) {
+          const out = document.getElementById('out');
+          out.textContent = 'Loading ' + url + ' ...';
+          try {
+            const r = await fetch(url, { cache: 'no-store' });
+            out.textContent = 'HTTP ' + r.status + '\n' + await r.text();
+          } catch (e) {
+            out.textContent = 'Error: ' + e;
+          }
+        }
+      </script>
+    </body>
+    </html>
+---
+# Source: AQVI9SHW/templates/nginx-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-frontend
+  namespace: aqvi9s
+  labels:
+    app: nginx-frontend
+spec:
+  type: NodePort
+  selector:
+    app: nginx-frontend
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+      nodePort: 30867
+---
+# Source: AQVI9SHW/templates/python-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: python-backend
+  namespace: aqvi9s
+  labels:
+    app: python-backend
+spec:
+  type: ClusterIP
+  selector:
+    app: python-backend
+  ports:
+    - name: http
+      port: 23867
+      targetPort: 5000
+---
+# Source: AQVI9SHW/templates/load-generator-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: python-load-generator
+  namespace: aqvi9s
+  labels:
+    app: python-load-generator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: python-load-generator
+  template:
+    metadata:
+      labels:
+        app: python-load-generator
+      annotations:
+        checksum/config: f3c8de1809dc3ec86dd9a4d52d96285d09245af95b620a32e58815ad8772b6ee
+    spec:
+      containers:
+        - name: load-generator
+          image: "ngabi001/python-homework:1.0"
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: APP_MODE
+              value: "load-generator"
+          envFrom:
+            - configMapRef:
+                name: load-generator-config
+          resources:
+            limits:
+              cpu: 200m
+              memory: 128Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi
+---
+# Source: AQVI9SHW/templates/nginx-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-frontend
+  namespace: aqvi9s
+  labels:
+    app: nginx-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx-frontend
+  template:
+    metadata:
+      labels:
+        app: nginx-frontend
+      annotations:
+        checksum/config: 20218a5a55b56e8069ee842dd045d0aea217e2f9d4f2bc13354455f8fe3ab6ae
+    spec:
+      containers:
+        - name: nginx
+          image: "nginx:1.28-alpine"
+          ports:
+            - containerPort: 80
+          resources:
+            limits:
+              cpu: 250m
+              memory: 128Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            periodSeconds: 10
+          volumeMounts:
+            - name: config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+            - name: config
+              mountPath: /usr/share/nginx/html/index.html
+              subPath: index.html
+      volumes:
+        - name: config
+          configMap:
+            name: nginx-config
+---
+# Source: AQVI9SHW/templates/python-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: python-backend
+  namespace: aqvi9s
+  labels:
+    app: python-backend
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: python-backend
+  template:
+    metadata:
+      labels:
+        app: python-backend
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: python-backend
+          image: "ngabi001/python-homework:1.0"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          env:
+            - name: APP_MODE
+              value: "server"
+          resources:
+            limits:
+              cpu: 500m
+              memory: 256Mi
+            requests:
+              cpu: 100m
+              memory: 128Mi
+          # Generous timeouts: a Pod throttled at its CPU limit answers slowly but is healthy.
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 10
+            failureThreshold: 6
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "15"]  # let running calculations finish
+---
+# Source: AQVI9SHW/templates/python-hpa.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: python-hpa
+  namespace: aqvi9s
+  labels:
+    app: python-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: python-backend
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50

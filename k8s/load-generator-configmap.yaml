@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: load-generator-config
+  namespace: "aqvi9s"
+  labels:
+    app: load-generator-config
+data:
+  BACKEND_URL: "http://python-backend:23867"
+  REQUEST_INTERVAL: "1"
+  COMPUTE_DURATION: "5"
+  CONCURRENT_REQUESTS: "3"

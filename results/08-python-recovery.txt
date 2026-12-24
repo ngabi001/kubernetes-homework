@@ -1,0 +1,14 @@
+NAME                              READY   STATUS    RESTARTS   AGE
+python-backend-78b876b685-n9fsb   1/1     Running   0          32m
+python-backend-78b876b685-rgq4k   1/1     Running   0          50m
+pod "python-backend-78b876b685-n9fsb" deleted
+{"hostname":"python-backend-78b876b685-rgq4k","version":"1.0"}
+{"hostname":"python-backend-78b876b685-rgq4k","version":"1.0"}
+{"hostname":"python-backend-78b876b685-rgq4k","version":"1.0"}
+{"hostname":"python-backend-78b876b685-rgq4k","version":"1.0"}
+{"hostname":"python-backend-78b876b685-zxkv8","version":"1.0"}
+deployment "python-backend" successfully rolled out
+NAME                              READY   STATUS        RESTARTS   AGE
+python-backend-78b876b685-n9fsb   1/1     Terminating   0          32m
+python-backend-78b876b685-rgq4k   1/1     Running       0          50m
+python-backend-78b876b685-zxkv8   1/1     Running       0          10s

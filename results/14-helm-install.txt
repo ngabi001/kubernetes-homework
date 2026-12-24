@@ -1,0 +1,37 @@
+Release "webapp" does not exist. Installing it now.
+NAME: webapp
+LAST DEPLOYED: Thu Dec 24 10:30:40 2026
+NAMESPACE: aqvi9s
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+NAME: webapp
+LAST DEPLOYED: Thu Dec 24 10:30:40 2026
+NAMESPACE: aqvi9s
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+NAME  	NAMESPACE	REVISION	UPDATED                                	STATUS  	CHART         	APP VERSION
+webapp	aqvi9s   	1       	2026-12-24 10:30:40.893802752 +0000 UTC	deployed	AQVI9SHW-0.1.0	1.0        
+NAME                                        READY   STATUS    RESTARTS   AGE
+pod/nginx-frontend-dc875559f-sn98z          1/1     Running   0          12s
+pod/python-backend-78b876b685-6q6cl         1/1     Running   0          12s
+pod/python-backend-78b876b685-r77fp         1/1     Running   0          12s
+pod/python-load-generator-7b5d48cbf-k9ktg   1/1     Running   0          12s
+
+NAME                     TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/nginx-frontend   NodePort    10.102.109.91   <none>        80:30867/TCP   13s
+service/python-backend   ClusterIP   10.110.41.207   <none>        23867/TCP      13s
+
+NAME                                    READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/nginx-frontend          1/1     1            1           13s
+deployment.apps/python-backend          2/2     2            2           13s
+deployment.apps/python-load-generator   1/1     1            1           13s
+
+NAME                                              DESIRED   CURRENT   READY   AGE
+replicaset.apps/nginx-frontend-dc875559f          1         1         1       13s
+replicaset.apps/python-backend-78b876b685         2         2         2       13s
+replicaset.apps/python-load-generator-7b5d48cbf   1         1         1       13s
+
+NAME                                             REFERENCE                   TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/python-hpa   Deployment/python-backend   cpu: <unknown>/50%   2         5         0          13s

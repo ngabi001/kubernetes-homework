@@ -1,0 +1,17 @@
+release "webapp" uninstalled
+No resources found in aqvi9s namespace.
+NAME     STATUS   AGE
+aqvi9s   Active   74m
+Release "webapp" does not exist. Installing it now.
+NAME: webapp
+LAST DEPLOYED: Thu Dec 24 10:38:46 2026
+NAMESPACE: aqvi9s
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+NAME: webapp
+LAST DEPLOYED: Thu Dec 24 10:38:46 2026
+NAMESPACE: aqvi9s
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None

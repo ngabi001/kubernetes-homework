@@ -1,0 +1,28 @@
+{"application":"Kubernetes homework","message":"Hello from Python!"}
+deployment.apps/python-backend image updated
+Waiting for deployment spec update to be observed...
+Waiting for deployment "python-backend" rollout to finish: 0 out of 2 new replicas have been updated...
+Waiting for deployment "python-backend" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "python-backend" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "python-backend" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "python-backend" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "python-backend" rollout to finish: 1 old replicas are pending termination...
+deployment "python-backend" successfully rolled out
+deployment.apps/python-load-generator image updated
+deployment.apps/python-backend 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+
+NAME                               DESIRED   CURRENT   READY   AGE
+nginx-frontend-68cd885c85          0         0         0       60m
+nginx-frontend-79996bfbd6          1         1         1       4m11s
+python-backend-78b876b685          0         0         0       60m
+python-backend-78d7df65fd          2         2         2       23s
+python-load-generator-5b75564654   0         0         0       44m
+python-load-generator-66dfd98bf4   1         1         0       0s
+python-load-generator-6c59dccf4b   0         0         0       34m
+python-load-generator-cbbb65dfb    0         0         0       60m
+python-load-generator-fdf8bfd89    1         1         1       27m
+{"application":"Kubernetes homework","message":"Hello from Python v2!"}
+{"hostname":"python-backend-78d7df65fd-sd46c","version":"2.0"}

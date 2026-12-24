@@ -1,0 +1,16 @@
+NAME         REFERENCE                   TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+python-hpa   Deployment/python-backend   cpu: 462%/50%   2         5         5          31m
+NAME                                     CPU(cores)   MEMORY(bytes)   
+nginx-frontend-68cd885c85-bw2sc          1m           2Mi             
+python-backend-78b876b685-dlxwg          466m         28Mi            
+python-backend-78b876b685-n9fsb          474m         28Mi            
+python-backend-78b876b685-q7g42          447m         28Mi            
+python-backend-78b876b685-rgq4k          469m         28Mi            
+python-backend-78b876b685-sql29          454m         28Mi            
+python-load-generator-6c59dccf4b-z87vc   5m           25Mi            
+NAME     CPU(cores)   CPU%   MEMORY(bytes)   MEMORY%   
+master   279m         3%     1881Mi          11%       
+node-1   4529m        56%    2594Mi          16%       
+node-2   4198m        52%    2500Mi          15%       
+node-3   3768m        47%    2531Mi          15%       
+node-4   2753m        68%    1685Mi          21%       

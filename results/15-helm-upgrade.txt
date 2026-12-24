@@ -1,0 +1,86 @@
+Release "webapp" has been upgraded. Happy Helming!
+NAME: webapp
+LAST DEPLOYED: Thu Dec 24 10:35:58 2026
+NAMESPACE: aqvi9s
+STATUS: deployed
+REVISION: 2
+TEST SUITE: None
+NAME: webapp
+LAST DEPLOYED: Thu Dec 24 10:35:58 2026
+NAMESPACE: aqvi9s
+STATUS: deployed
+REVISION: 2
+TEST SUITE: None
+REVISION	UPDATED                 	STATUS    	CHART         	APP VERSION	DESCRIPTION     
+1       	Thu Dec 24 10:30:40 2026	superseded	AQVI9SHW-0.1.0	1.0        	Install complete
+2       	Thu Dec 24 10:35:58 2026	deployed  	AQVI9SHW-0.1.0	1.0        	Upgrade complete
+COMPUTED VALUES:
+hpa:
+  maxReplicas: 5
+  minReplicas: 2
+  targetCPUUtilizationPercentage: 50
+loadGenerator:
+  config:
+    computeDuration: 1
+    concurrentRequests: 1
+    requestInterval: 30
+  replicas: 1
+  resources:
+    limits:
+      cpu: 200m
+      memory: 128Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
+nginx:
+  image:
+    repository: nginx
+    tag: 1.28-alpine
+  replicas: 1
+  resources:
+    limits:
+      cpu: 250m
+      memory: 128Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
+  service:
+    nodePort: 30867
+    type: NodePort
+python:
+  image:
+    pullPolicy: IfNotPresent
+    repository: ngabi001/python-homework
+    tag: "2.0"
+  replicas: 2
+  resources:
+    limits:
+      cpu: 500m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+  service:
+    port: 23867
+apiVersion: v1
+data:
+  BACKEND_URL: http://python-backend:23867
+  COMPUTE_DURATION: "1"
+  CONCURRENT_REQUESTS: "1"
+  REQUEST_INTERVAL: "30"
+kind: ConfigMap
+metadata:
+  annotations:
+    meta.helm.sh/release-name: webapp
+    meta.helm.sh/release-namespace: aqvi9s
+  creationTimestamp: "2026-12-24T10:30:41Z"
+  labels:
+    app: load-generator-config
+    app.kubernetes.io/managed-by: Helm
+  name: load-generator-config
+  namespace: aqvi9s
+  resourceVersion: "1458417"
+  uid: 1c9a9fb1-8c1f-452a-827e-f102c5dcd089
+2026-12-24 10:36:04,195 INFO load-generator mode: url=http://python-backend:23867/api/compute interval=30.0 duration=1.0 concurrent=1
+2026-12-24 10:36:09,708 INFO OK host=python-backend-78b876b685-s542g time=1.01s result=10978
+{"hostname":"python-backend-78d7df65fd-hz2zn","version":"2.0"}

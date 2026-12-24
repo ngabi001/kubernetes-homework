@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: nginx-config
+data:
+  nginx.conf: |
+    {{- $port := printf "python-backend:%v" .Values.python.service.port }}
+    {{- regexReplaceAll "python-backend:[0-9]+" (.Files.Get "files/nginx.conf") $port | nindent 4 }}
+  index.html: |
+    {{- .Files.Get "files/index.html" | nindent 4 }}
